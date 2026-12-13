@@ -1,5 +1,5 @@
-#ifndef SECTION_HPP_
-#define SECTION_HPP_
+#ifndef SECTION_HPP
+#define SECTION_HPP
 
 #include <string_view> // std::string_view
 #include <optional> // std::optional
@@ -46,11 +46,10 @@ namespace man
     std::optional<section_t> string_to_section(std::string_view section);
 }
 
-#endif // SECTION_HPP_
+#endif // SECTION_HPP
 
 #ifdef SECTION_IMPLEMENTATION
 
-#include <string> // std::string
 #include <unordered_map> // std::unordered_map
 
 namespace
