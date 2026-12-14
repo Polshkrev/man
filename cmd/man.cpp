@@ -45,12 +45,12 @@ void argument_strings(const char **name, const char **section)
         case 0: throw polutils::UnderflowError("No arguments provided.");
         case MINIMUM_ARGUMENTS:
         {
-            *name = flag_arguments_at(0);
+            *name = flag_arguments_at(MINIMUM_ARGUMENTS);
         } break;
         case MAXIMUM_ARGUMENTS:
         {
-            *section = flag_arguments_at(0);
-            *name = flag_arguments_at(1);
+            *section = flag_arguments_at(MINIMUM_ARGUMENTS);
+            *name = flag_arguments_at(MAXIMUM_ARGUMENTS);
         } break;
         default: throw polutils::OverflowError("Too many arguments have been provided: minimum=%zu, maximum=%zu", MINIMUM_ARGUMENTS, MAXIMUM_ARGUMENTS);
     }
