@@ -84,13 +84,14 @@ void all_sections(const char *name)
  * @param path The path to the manual page.
  * @exception If the pipeline can not be reallocated, an `AllocationError` is printed to standard error and the programme exits.
  */
-void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path)
+void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::string_view root)
 {
     std::string filename = path.to_string();
     std::replace(filename.begin(), filename.end(), '\\', '/');
     std::string command = "tbl \"" + filename + "\"";
     pipeline_append(pipeline, command.c_str());
-    pipeline_append(pipeline, "groff -Z -Tascii -man");
+    std::string groff_command = "groff -M \"" + std::string(root) + "\" -Z -Tascii -man";
+    pipeline_append(pipeline, groff_command.c_str());
     pipeline_append(pipeline, "grotty -c");
     pipeline_append(pipeline, "less -R");
 }
@@ -116,7 +117,7 @@ int main(int argc, char **argv)
     if (!path) throw polutils::ValueError("Can not find manual page: '%s'.", name);
     polutils::fayl::path_t file{path.value().data()};
     pipeline_t pipeline = pipeline_init();
-    colourise(&pipeline, file);
+    colourise(&pipeline, file, *target);
     if (!pipeline_run(&pipeline))
     {
         pipeline_delete(&pipeline);
