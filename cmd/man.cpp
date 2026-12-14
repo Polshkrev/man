@@ -6,6 +6,7 @@
 #include "../build/Kada/lib/c/flag.h"
 
 #define PIPELINE_IMPLEMENTATION
+#define PROCESSES_IMPLEMENTATION
 #include "../build/Kada/pipeline.h"
 
 /**
@@ -27,6 +28,7 @@
 man::section_t section_flag(const char *name)
 {
     if (nullptr == name) return man::section_t::None;
+    std::printf("Hit two\n");
     return man::string_to_section(name).value_or(man::section_t::None);
 }
 
@@ -45,11 +47,11 @@ void argument_strings(const char **name, const char **section)
         case 0: throw polutils::UnderflowError("No arguments provided.");
         case MINIMUM_ARGUMENTS:
         {
-            *name = flag_arguments_at(MINIMUM_ARGUMENTS);
+            *name = flag_arguments_at(0);
         } break;
         case MAXIMUM_ARGUMENTS:
         {
-            *section = flag_arguments_at(MINIMUM_ARGUMENTS);
+            *section = flag_arguments_at(0);
             *name = flag_arguments_at(MAXIMUM_ARGUMENTS);
         } break;
         default: throw polutils::OverflowError("Too many arguments have been provided: minimum=%zu, maximum=%zu", MINIMUM_ARGUMENTS, MAXIMUM_ARGUMENTS);
@@ -100,8 +102,8 @@ int main(int argc, char **argv)
     const char **section_search = flag_string("s", nullptr, "Specify the section of the man page to lookup.");
     flag_parse(argc, argv);
     polutils::fayl::path_t root{*target};
-    polutils::fayl::directory_t directory{root};
-    if (!directory.fill()) throw polutils::IOError("Can not fill directory.");
+    polutils::fayl::directory_t directory{std::move(root)};
+    if (!directory.fill()) throw polutils::IOError("Can not fill directory: '%s'.", root.to_string());
     else if (!man::fill_cache(directory)) throw polutils::ValueError("Can not fill cache.");
     else if (*section_search)
     {
