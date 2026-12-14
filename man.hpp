@@ -45,11 +45,21 @@ namespace man
      * @retval If the given name does not exist within the cache, an empty vector is returned.
      */
     std::vector<man::section_t> sections(std::string_view name);
+
+    /**
+     * @brief Obtain a `target` path from the user `environment`.
+     * @param name Environment variable name.
+     * @returns The target path `root` from the user `environment`.
+     * @exception If the environment variable is `not` defined, a `polutils::ValueError` is thrown.
+     */
+    const char *target(const char *name = "MANPATH");
 }
 
 #endif // MAN_HPP
 
 #ifdef MAN_IMPLEMENTATION
+
+#include <cstdio> // std::getenv
 
 #include <string> // std::string
 #include <unordered_map> // std::unordered_map
@@ -197,6 +207,19 @@ namespace man
             [](const auto &section) { return section.first; }
         );
         return result;
+    }
+
+    /**
+     * @brief Obtain a `target` path from the user `environment`.
+     * @param name Environment variable name.
+     * @returns The target path `root` from the user `environment`.
+     * @exception If the environment variable is `not` defined, a `polutils::ValueError` is thrown.
+     */
+    const char *target(const char *name)
+    {
+        const char *variable = std::getenv(name);
+        if (nullptr == variable) throw polutils::ValueError("'%s' is not defined in the user environment.", name);
+        return variable;
     }
 }
 
