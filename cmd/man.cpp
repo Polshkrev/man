@@ -88,9 +88,13 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
 {
     std::string filename = path.to_string();
     std::replace(filename.begin(), filename.end(), '\\', '/');
+    std::string directories{root};
+#if defined(_WIN32)
+    std::replace(directories.begin(), directories.end(), ';', ':');
+#endif
     std::string command = "tbl \"" + filename + "\"";
     pipeline_append(pipeline, command.c_str());
-    std::string groff_command = "groff -M \"" + std::string(root) + "\" -Z -Tascii -man";
+    std::string groff_command = "groff -M \"" + directories + "\" -I \"" + directories + "\" -Z -Tascii -t -man";
     pipeline_append(pipeline, groff_command.c_str());
     pipeline_append(pipeline, "grotty -c");
     pipeline_append(pipeline, "less -R");
@@ -98,12 +102,12 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
 
 int main(int argc, char **argv)
 {
-    const char **target = flag_string("t", "man", "Specify the target folder containing the man files.");
+    const char *target_variable = man::target();
+    const char **target = flag_string("t", target_variable, "Specify the target folder containing the man files.");
     const char **section_search = flag_string("s", nullptr, "Specify the section of the man page to lookup.");
     flag_parse(argc, argv);
-    ;
-    polutils::fayl::directory_t directory{polutils::fayl::path_t{*target}};
-    if (!directory.fill()) throw polutils::IOError("Can not fill directory.");
+    polutils::fayl::directory_t directory{polutils::fayl::path_t{*target} / "man"};
+    if (!directory.fill()) throw polutils::IOError("Can not fill directory: %s.", directory.root().to_string());
     else if (!man::fill_cache(directory)) throw polutils::ValueError("Can not fill cache.");
     else if (*section_search)
     {
