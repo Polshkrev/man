@@ -9,6 +9,12 @@
 #include "section.hpp" // section_t
 
 #define DIRECTORY_IMPLEMENTATION
+#define PATH_IMPLEMENTATION
+#define SUFFIX_IMPLEMENTATION
+#define ENTRY_IMPLEMENTATION
+#define SLICE_IMPLEMENTATION
+#define EXCEPTIONS_IMPLEMENTATION
+#define EXCEPTION_IMPLEMENTATION
 #include "build/Kada/lib/cpp/fayl/directory.hpp" // polutils::fayl::directory_t
 
 namespace man
