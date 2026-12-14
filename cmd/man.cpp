@@ -97,7 +97,7 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path)
 
 int main(int argc, char **argv)
 {
-    const char **target = flag_string("t", "C:\\Users\\Gabe\\Desktop\\coding\\main\\man\\man", "Specify the target folder containing the man files.");
+    const char **target = flag_string("t", "man", "Specify the target folder containing the man files.");
     const char **section_search = flag_string("s", nullptr, "Specify the section of the man page to lookup.");
     flag_parse(argc, argv);
     ;
