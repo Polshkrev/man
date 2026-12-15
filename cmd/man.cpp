@@ -89,15 +89,15 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
     std::string filename = path.to_string();
     std::replace(filename.begin(), filename.end(), '\\', '/');
     std::string directories{root};
-#if defined(_WIN32)
+#ifdef _WIN32
     std::replace(directories.begin(), directories.end(), ';', ':');
-#endif
+#endif // _WIN32
     std::string command = "tbl \"" + filename + "\"";
     pipeline_append(pipeline, command.c_str());
-    std::string groff_command = "groff -M \"" + directories + "\" -I \"" + directories + "\" -Z -Tascii -t -man";
+    std::string groff_command = "groff -M \"" + directories + "\" -I \"" + directories + "\" -Z -Tascii -t -e -man";
     pipeline_append(pipeline, groff_command.c_str());
     pipeline_append(pipeline, "grotty -c");
-    pipeline_append(pipeline, "less -R");
+    pipeline_append(pipeline, "less -R -i");
 }
 
 int main(int argc, char **argv)
