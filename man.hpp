@@ -173,6 +173,7 @@ namespace man
     bool fill_cache(const polutils::fayl::directory_t &directory)
     {
         if (directory.is_empty()) return false;
+        __cache.reserve(directory.size());
         for (std::size_t index = 0; index < directory.size(); ++index)
         {
             const polutils::fayl::entry_t *entry = directory.at(index);
