@@ -47,6 +47,12 @@ namespace man
     std::vector<man::section_t> sections(std::string_view name);
 
     /**
+     * @brief Obtain the size of the global cache.
+     * @returns The size of the global cache.
+     */
+    std::size_t cache_size(void) noexcept;
+
+    /**
      * @brief Obtain a `target` path from the user `environment`.
      * @param name Environment variable name.
      * @returns The target path `root` from the user `environment`.
@@ -82,6 +88,11 @@ namespace
      * @brief Global cache of filenames to mappings of manual sections to paths.
      */
     __cache_t __cache = __cache_t();
+
+    /**
+     * @brief The global cache size.
+     */
+    std::size_t __size;
 
     /**
      * @brief Determine if the given key is contained within the given cache.
@@ -184,6 +195,7 @@ namespace man
             std::optional<section_t> section = string_to_section(extension);
             if (!section) return false;
             else if (!__insert(section.value(), path, __cache)) return false;
+            __size++;
         }
         return true;
     }
@@ -208,6 +220,15 @@ namespace man
             [](const auto &section) { return section.first; }
         );
         return result;
+    }
+
+    /**
+     * @brief Obtain the size of the global cache.
+     * @returns The size of the global cache.
+     */
+    std::size_t cache_size(void) noexcept
+    {
+        return __size;
     }
 
     /**
