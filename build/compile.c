@@ -24,7 +24,7 @@ void add_warnings(command_t *command)
 
 void add_standard(command_t *command)
 {
-    command_append(command, " -std=c++20 -pedantic");
+    command_append(command, " -std=c++17 -pedantic");
 }
 
 void add_debug(command_t *command)
