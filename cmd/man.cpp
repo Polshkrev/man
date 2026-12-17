@@ -89,11 +89,12 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
     std::string filename = path.to_string();
     std::replace(filename.begin(), filename.end(), '\\', '/');
     std::string tbl_command;
-    tbl_command.reserve(filename.size() + 7);
+    tbl_command.reserve(filename.size() * 2);
     tbl_command.append("tbl \"").append(filename).append("\"");
     std::string groff_command;
-    groff_command.reserve((root.size() * 2) + 48);
-    groff_command.append("groff -M \"")
+    groff_command.reserve((root.size() * 2));
+    groff_command
+        .append("groff -M \"")
         .append(root)
         .append("\" -I \"")
         .append(root)
