@@ -1,2 +1,3 @@
 # man
-A linux man page reader.
+- [en-UK](/docs/en-UK/man.md)
+- [ru-RU](/docs/ru-RU/man.md)
