@@ -111,18 +111,21 @@ The requested operation completed successfully.
 An error occurred while processing the arguments, locating the manual page, or executing the rendering pipeline.
 .SH ERRORS
 .TP
-.B ValueError
+.B Exception
 .RS
 .IP \(bu 3
 If the internal cache could not be populated.
 .IP \(bu 3
+The manual page rendering pipeline could not be executed.
+.RE
+.TP
+.B ValueError
 The requested manual page name has no associated sections defined when using the
 .B \-s
 flag.
-.IP \(bu 3
-No matching manual page could be found for the supplied name and section.
-.IP \(bu 3
-The manual page rendering pipeline could not be executed.
+.TP
+.B FileNotFoundError
+No matching manual page could be found for the supplied name or section.
 .RE
 .TP
 .B UnderflowError
