@@ -66,16 +66,16 @@ void all_sections(const char *name)
 {
     std::vector<man::section_t> section_names = man::sections(name);
     if (section_names.empty()) throw polutils::ValueError("No sections defined for '%s'.", name);
-    bool first = true;
-    for (man::section_t name : section_names)
+    std::string output;
+    for (man::section_t section : section_names)
     {
-        std::optional<std::string_view> section_name = man::section_to_string(name);
+        std::optional<std::string_view> section_name = man::section_to_string(section);
         if (!section_name) continue;
-        else if (!first) std::printf(" ");
-        std::printf("%.*s", static_cast<int>(section_name->size()), section_name->data());
-        first = false;
+        else if (!output.empty()) output.append(" ");
+        output.append(*section_name);
     }
-    std::printf("\n");
+    output.push_back('\n');
+    std::fwrite(output.c_str(), sizeof(char), output.size(), stdout);
 }
 
 /**
@@ -88,13 +88,21 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
 {
     std::string filename = path.to_string();
     std::replace(filename.begin(), filename.end(), '\\', '/');
-    std::string directories{root};
-#ifdef _WIN32
-    std::replace(directories.begin(), directories.end(), ';', ':');
-#endif // _WIN32
-    std::string command = "tbl \"" + filename + "\"";
-    pipeline_append(pipeline, command.c_str());
-    std::string groff_command = "groff -M \"" + directories + "\" -I \"" + directories + "\" -Z -Tascii -t -e -man";
+    std::string tbl_command;
+    tbl_command.reserve(filename.size() * 2);
+    tbl_command.append("tbl \"").append(filename).append("\"");
+    std::string groff_command;
+    groff_command.reserve((root.size() * 2));
+    groff_command
+        .append("groff -M \"")
+        .append(root)
+        .append("\" -I \"")
+        .append(root)
+        .append("\" -Z -Tascii -man");
+#if defined(_WIN32)
+    std::replace(groff_command.begin(), groff_command.end(), ';', ':');
+#endif
+    pipeline_append(pipeline, tbl_command.c_str());
     pipeline_append(pipeline, groff_command.c_str());
     pipeline_append(pipeline, "grotty -c");
     pipeline_append(pipeline, "less -R -i");
@@ -103,12 +111,18 @@ void colourise(pipeline_t *pipeline, const polutils::fayl::path_t &path, std::st
 int main(int argc, char **argv)
 {
     const char *target_variable = man::target();
-    const char **target = flag_string("t", target_variable, "Specify the target folder containing the man files.");
+    const char **target = flag_string("M", target_variable, "Specify the target folder containing the man files.");
     const char **section_search = flag_string("s", nullptr, "Specify the section of the man page to lookup.");
+    bool *total = flag_bool("n", false, "Print the total number of pages.");
     flag_parse(argc, argv);
     polutils::fayl::directory_t directory{polutils::fayl::path_t{*target} / "man"};
     if (!directory.fill()) throw polutils::IOError("Can not fill directory: %s.", directory.root().to_string());
-    else if (!man::fill_cache(directory)) throw polutils::ValueError("Can not fill cache.");
+    else if (!man::fill_cache(directory)) throw polutils::Exception("Can not fill cache.");
+    else if (*total)
+    {
+        std::printf("%zu\n", man::cache_size());
+        return 0;
+    }
     else if (*section_search)
     {
         all_sections(*section_search);
@@ -118,14 +132,14 @@ int main(int argc, char **argv)
     const char *section = nullptr;
     argument_strings(&name, &section);
     std::optional<std::string_view> path = man::find(name, section_flag(section));
-    if (!path) throw polutils::ValueError("Can not find manual page: '%s'.", name);
+    if (!path) throw polutils::FileNotFoundError("Can not find manual page: '%s'.", name);
     polutils::fayl::path_t file{path.value().data()};
     pipeline_t pipeline = pipeline_init();
     colourise(&pipeline, file, *target);
     if (!pipeline_run(&pipeline))
     {
         pipeline_delete(&pipeline);
-        throw polutils::ValueError("Can not run pipeline.");
+        throw polutils::Exception("Can not run pipeline.");
     }
     pipeline_delete(&pipeline);
     return 0;

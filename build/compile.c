@@ -14,7 +14,7 @@
 void add_tags(command_t *command, bool release)
 {
     if (!release) return;
-    command_append(command, " -O3");
+    command_append(command, " -O3 -march=native");
 }
 
 void add_warnings(command_t *command)
