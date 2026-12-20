@@ -5,9 +5,9 @@ description = "A linux man page reader."
 type = "Application"
 
 [project.version]
-minor = 6
-name = "Dirge"
-description = "Deprecated Everything."
+minor = 7
+name = "The C++ Update"
+description = "This application is now written in C++."
 
 [license]
 type = "MIT"
