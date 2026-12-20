@@ -1,0 +1,166 @@
+.TH MAN 1 2026-12-19 "polutils" "User Commands"
+.SH NAME
+man \- a lightweight interface for the system reference manuals
+.SH SYNOPSIS
+.B man
+.RI [ OPTIONS ]
+.I name
+.br
+.B man
+.RI [ OPTIONS ]
+.I section
+.I name
+.SH DESCRIPTION
+.B man
+is a lightweight \[em] non operating system specific \[em] interface
+for the system reference manual pages.
+The selected manual page is processed through a rendering pipeline.
+This pipeline formats the manual page for terminal output and enables terminal colour and formatting sequences to be interpreted.
+.SH OPTIONS
+.TP
+.BI \-t " directory"
+Specify the target directory containing the manual page files.
+The programme searches for manual pages within the
+.I man
+subdirectory of the specified directory.
+If omitted, the target directory is obtained from the default value provided by the
+.I MANPATH
+environment variable.
+.TP
+.BI \-s " name"
+List all available manual sections associated with the specified manual page name.
+The argument is a manual page name, not a section identifier.
+No manual page is rendered when this option is used.
+.SH OPERANDS
+.TP
+.I name
+The name of the manual page to locate and display.
+This operand is mandatory unless
+.B \-s
+is specified.
+.TP
+.I section
+The manual section in which to search for the requested manual page.
+This operand is optional.
+When supplied, it must precede
+.IR name .
+If omitted, the programme uses an arbitrarily orderded entry
+for the specified
+.IR name .
+.SH ENVIRONMENT
+.TP
+.I MANPATH
+If \fIMANPATH\fP is set, its value is used as the path
+to search for manual pages.
+The
+.B \-t
+option overrides this value.
+The value stored at \fIMANPATH\fP, or passed using the
+.B \-t
+flag, is expected to contain a subdirectory named
+.IR man ,
+which holds the manual page hierarchy.
+.IP
+See the
+.I SEARCH PATH
+section of
+.BR manpath (5)
+for the default behaviour and details of how this environment variable is handled.
+.SH FILES
+.TP
+.I <directory>/man
+Root directory containing the manual page files.
+.TP
+.I <directory>/man/man<section>
+Conventional directory containing manual pages belonging to the specified section.
+.SH EXAMPLES
+.TP
+.B man printf
+Display the manual page for
+.BR printf .
+.TP
+.B man 3 printf
+Display the manual page for
+.B printf
+from section
+.BR 3 .
+.TP
+.B man \-s printf
+Print all available manual sections associated with
+.BR printf .
+.TP
+.B man \-t /usr/share \-s printf
+Search for the manual page files beneath
+.I /usr/share/man
+and print the available sections for
+.BR printf .
+.TP
+.B man \-t /usr/share 3 printf
+Display the section
+.B 3
+manual page for
+.B printf
+beneath
+.IR /usr/share/man .
+.SH EXIT STATUS
+.TP
+.B 0
+The requested operation completed successfully.
+.TP
+.B non-zero
+An error occurred while processing the arguments, locating the manual page, or executing the rendering pipeline.
+.SH ERRORS
+.TP
+.B ValueError
+.RS
+.IP \(bu 3
+If the internal cache could not be populated.
+.IP \(bu 3
+The requested manual page name has no associated sections defined when using the
+.B \-s
+flag.
+.IP \(bu 3
+No matching manual page could be found for the supplied name and section.
+.IP \(bu 3
+The manual page rendering pipeline could not be executed.
+.RE
+.TP
+.B UnderflowError
+No positional arguments were supplied when a manual page was requested.
+.TP
+.B OverflowError
+More than two positional arguments were supplied.
+.TP
+.B IOError
+The manual page directory could not be read or populated.
+.SH NOTES
+The rendering pipeline uses the following commands:
+.RS
+.IP \(bu 3
+.B tbl
+preprocesses tables in the manual page.
+.IP \(bu 3
+.B groff
+formats the input using the
+.B \-man
+macro package and ASCII output device.
+.IP \(bu 3
+.B grotty
+produces terminal output with colour and formatting support.
+.IP \(bu 3
+.B less
+displays the rendered output, interpreting terminal control sequences and performing case-insensitive searches.
+.RE
+.PP
+The programme requires these utilities to be available in the execution environment.
+.SH BUGS
+The programme does not explicitly verify the availability or compatibility of the external rendering utilities before attempting to execute the pipeline.
+.PP
+Errors originating from individual pipeline commands may depend on the behaviour of the underlying process execution library.
+.SH SEE ALSO
+.BR groff (1),
+.BR grotty (1),
+.BR tbl (1),
+.BR less (1),
+.BR man (7),
+.BR man-pages (7)
